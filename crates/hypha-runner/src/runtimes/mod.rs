@@ -23,10 +23,12 @@ pub enum Runtimes {
     Container(ContainerRuntime),
     #[cfg(target_os = "linux")]
     Nixbox(NixboxRuntime),
+    // #[cfg(feature = "systemd")]
+    // Runtime(Systemd),
 }
 
 impl Runtimes {
-    /// dispatch to inner runtime
+    /// dispatch to inner, acutal runtime
     pub fn inner(&self) -> &dyn JarRuntime {
         match self {
             Runtimes::Bare(runtime) => runtime,
@@ -73,6 +75,8 @@ impl FromStr for Runtimes {
             "nixbox" => Ok(Runtimes::Nixbox(NixboxRuntime::default())),
             #[cfg(not(target_os = "linux"))]
             "nixbox" => Err(anyhow!("Nixbox runtime is not supported on this platform")),
+            #[cfg(feature = "systemd")]
+            "systemd" => Err(anyhow!("Systemd runtime under development")),
             _ => Err(anyhow!("Unknown runtime (or not supported): {s}")),
         }
     }

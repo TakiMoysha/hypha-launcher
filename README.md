@@ -1,6 +1,6 @@
 # Hypha Launcher
 
-Это лаунчер ориентированный на работу с модами для hytale.
+Это лаунчер ориентированный на разработку модов для hytale.
 
 > https://en.wikipedia.org/wiki/Hypha
 
@@ -80,6 +80,7 @@ hypha-launcher/
 
 ## Resources
 
+- [nspawn (for systemd-nspawn) / github.com](https://github.com/nspawn/nspawn)
 - [Server Manual / support.hytale.com](https://support.hytale.com/hc/en-us/articles/45326769420827-Hytale-Server-Manual)
 - [Mod Organizer 2 / github.com](https://github.com/ModOrganizer2/modorganizer)
 - [Vortex Mod Manager / github.com](https://github.com/Nexus-Mods/Vortex/)

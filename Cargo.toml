@@ -4,7 +4,7 @@ members = [
   "crates/backend",
   "crates/frontend",
   "crates/hypha-runner",
-  "crates/demo_iced_ui",
+  "crates/demo-ui", "crates/hypha-ui",
   # "crates/modules" # wip
 ]
 

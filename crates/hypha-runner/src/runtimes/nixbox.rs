@@ -94,7 +94,7 @@ impl NixboxRuntime {
 
         // CharacterDevice с правами 0o666 (rw-rw-rw-) https://man7.org/linux/man-pages/man2/mknod.2.html
         mknod(
-            CString::new("/dev/null").unwrap().as_c_str(),
+            CString::new("/dev/null").expect("Failed to create /dev/null").as_c_str(),
             SFlag::S_IFCHR,
             Mode::from_bits_truncate(0o666),
             null,
@@ -104,7 +104,7 @@ impl NixboxRuntime {
         let tty = nix::sys::stat::makedev(5, 0);
 
         mknod(
-            CString::new("/dev/tty").unwrap().as_c_str(),
+            CString::new("/dev/tty").expect("Failed to create /dev/tty").as_c_str(),
             SFlag::S_IFCHR,
             Mode::from_bits_truncate(0o666),
             tty,
@@ -113,7 +113,7 @@ impl NixboxRuntime {
         // urandom - generate random numbers (UUID) (https://man7.org/linux/man-pages/man7/random.7.html)
         let urandom = nix::sys::stat::makedev(1, 9); // Магические числа для urandom
         mknod(
-            CString::new("/dev/urandom").unwrap().as_c_str(),
+            CString::new("/dev/urandom").expect("Failed to create /dev/urandom").as_c_str(),
             SFlag::S_IFCHR,
             Mode::from_bits_truncate(0o666),
             urandom,
@@ -122,7 +122,7 @@ impl NixboxRuntime {
         // `/dev/zero` - zero-generator (https://man7.org/linux/man-pages/man7/random.7.html)
         let zero = nix::sys::stat::makedev(1, 5);
         mknod(
-            CString::new("/dev/zero").unwrap().as_c_str(),
+            CString::new("/dev/zero").expect("Failed to create /dev/zero").as_c_str(),
             SFlag::S_IFCHR,
             Mode::from_bits_truncate(0o666),
             zero,
@@ -139,7 +139,7 @@ impl NixboxRuntime {
             MsFlags::MS_REC | MsFlags::MS_PRIVATE,
             None::<&str>,
         )
-        .unwrap();
+        .expect("Failed to unmount root");
 
         self.mount_proc()?;
         self.mount_dev()?;

@@ -13,6 +13,7 @@ use clap_complete::aot::{Shell, generate};
 
 fn build_cli() -> Command {
     Command::new("hypha-runner")
+        .alias("hyrun")
         .version("0.1.0")
         .arg_required_else_help(true)
         .subcommand_required(true)
@@ -61,7 +62,7 @@ async fn main() -> anyhow::Result<()> {
 
     let args = build_cli().get_matches();
 
-    debug!("Starting hypha-runner in directory: {args:?}");
+    debug!("HyRun with {args:?}");
 
     let config = config::load_config_with_autodiscovery().expect("Can't load config");
 

@@ -1,7 +1,24 @@
+## Documentation
 
-## Refactoring - Migration to FSD
+Документация заведена [docs](/docs/index.md).
+
+## Demo UI (iced) — тестовый UI и тема
+
+Крейт [crates/demo-ui](crates/demo-ui) — тестовый стенд для проверки темы Hypha на iced 0.14. Там же есть описание темы `theme.rs`
+
+- `Tokens` — цветовые/design-токены, варианты `ThemeKind` (Dark / Darker / Light);
+- `Tokens::theme()` → кастомный `iced::Theme` через `Palette` + `palette::Extended` (встроенные стили кнопок/чекбоксов/ползунков получают токены отсюда);
+- `theme::style::*` — стили виджетов, которые палитра не выражает: карточка, нейтральная кнопка, текстовое поле;
+- шрифты (`WDXL Lubrifont SC`, `Source Code Pro`) из `assets/fonts` загружаются при старте приложения.
+
+Тестовое UI ([crates/demo-ui/src/main.rs](crates/demo-ui/src/main.rs)): галочка виджетов (pick_list, text_input, кнопки-варианты, slider, progress_bar, scrollable, checkbox, toggler, карточка); переключение темы — стрелками/пробелом или pick_list.
+
+Маппинг токенов → iced (зафиксирован в theme.rs): `accent → primary`, `cache_green → success`, `warning/danger → как есть`, `hover/pressed → secondary`, `app_bg/text → фон окна`. Поля, недостижимые палитрой (карточка, нейтральная кнопка, текстовое поле), вынесены в подмодуль `theme::style`. Если появятся новые виджеты — сначала смотреть туда и в `palette::Extended`, а не дублировать цвета в `main.rs`.
+
+## Tauri APP (src)
 
 Текущая структура проекта
+
 ```
 src/
 ├── App.vue
@@ -31,6 +48,7 @@ src/
 ```
 
 Предлагаемая FSD-структура
+
 ```
 src/
 ├── app/                          # Инициализация приложения
@@ -70,6 +88,7 @@ src/
     ├── mods/
     └── not-found/
 ```
+
 Ключевые изменения
 `composables/useRustABI.ts` -> `shared/api/tauri.ts`
 `composables/useSettingsStore.ts` -> `features/settings/model/store.ts`

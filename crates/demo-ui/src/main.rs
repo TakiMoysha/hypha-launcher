@@ -3,18 +3,26 @@ use iced::widget::{
     button, center_x, center_y, checkbox, column, container, pick_list, progress_bar, row, rule,
     scrollable, slider, space, text, text_input, toggler,
 };
-use iced::{Center, Element, Fill, Shrink, Subscription, Theme};
+use iced::{Center, Element, Fill, Font, Shrink, Subscription, Theme};
+
+mod theme;
+use theme::{ThemeKind, Tokens};
 
 pub fn main() -> iced::Result {
     iced::application(Styling::default, Styling::update, Styling::view)
+        // Шрифты из assets/fonts загружаются один раз при старте.
+        .font(theme::FONT_UI)
+        .font(theme::FONT_MONO)
+        .default_font(Font::with_name(theme::FONT_UI_NAME))
         .subscription(Styling::subscription)
         .theme(Styling::theme)
+        .style(|state, _theme| state.tokens().style())
         .run()
 }
 
 #[derive(Default)]
 struct Styling {
-    theme: Option<Theme>,
+    theme: ThemeKind,
     input_value: String,
     slider_value: f32,
     checkbox_value: bool,
@@ -23,7 +31,7 @@ struct Styling {
 
 #[derive(Debug, Clone)]
 enum Message {
-    ThemeChanged(Theme),
+    ThemeChanged(ThemeKind),
     InputChanged(String),
     ButtonPressed,
     SliderChanged(f32),
@@ -35,10 +43,15 @@ enum Message {
 }
 
 impl Styling {
+    /// Токены текущей темы — их же использует [`Self::theme`].
+    fn tokens(&self) -> Tokens {
+        Tokens::for_kind(self.theme)
+    }
+
     fn update(&mut self, message: Message) {
         match message {
             Message::ThemeChanged(theme) => {
-                self.theme = Some(theme);
+                self.theme = theme;
             }
             Message::InputChanged(value) => self.input_value = value,
             Message::ButtonPressed => {}
@@ -46,46 +59,42 @@ impl Styling {
             Message::CheckboxToggled(value) => self.checkbox_value = value,
             Message::TogglerToggled(value) => self.toggler_value = value,
             Message::PreviousTheme | Message::NextTheme => {
-                let current = Theme::ALL
+                let current = ThemeKind::ALL
                     .iter()
-                    .position(|candidate| self.theme.as_ref() == Some(candidate));
+                    .position(|candidate| *candidate == self.theme)
+                    .unwrap_or(0);
 
-                self.theme = Some(if matches!(message, Message::NextTheme) {
-                    Theme::ALL[current.map(|current| current + 1).unwrap_or(0) % Theme::ALL.len()]
-                        .clone()
+                self.theme = if matches!(message, Message::NextTheme) {
+                    ThemeKind::ALL[(current + 1) % ThemeKind::ALL.len()]
+                } else if current == 0 {
+                    *ThemeKind::ALL
+                        .last()
+                        .expect("ThemeKind::ALL must not be empty")
                 } else {
-                    let current = current.unwrap_or(0);
-
-                    if current == 0 {
-                        Theme::ALL
-                            .last()
-                            .expect("Theme::ALL must not be empty")
-                            .clone()
-                    } else {
-                        Theme::ALL[current - 1].clone()
-                    }
-                });
+                    ThemeKind::ALL[current - 1]
+                };
             }
             Message::ClearTheme => {
-                self.theme = None;
+                self.theme = ThemeKind::default();
             }
         }
     }
 
     fn view(&self) -> Element<'_, Message> {
+        let tokens = self.tokens();
+
         let choose_theme = column![
             text("Theme:"),
-            // 0.14: (options, selected, on_selected)
-            pick_list(Theme::ALL, self.theme.as_ref(), Message::ThemeChanged)
-                .width(Fill)
-                .placeholder("System"),
+            pick_list(ThemeKind::ALL, Some(self.theme), Message::ThemeChanged)
+                .width(Fill),
         ]
         .spacing(10);
 
         let text_input = text_input("Type something...", &self.input_value)
             .on_input(Message::InputChanged)
             .padding(10)
-            .size(20);
+            .size(20)
+            .style(move |_, status| theme::style::text_field(&tokens, status));
 
         let buttons = {
             let styles = [
@@ -99,7 +108,16 @@ impl Styling {
             let styled_button = |label| button(text(label).width(Fill).center()).padding(10);
 
             column![
-                // 0.14: row требует Element — добавляем .into()
+                // Нейтральная кнопка на токенах: field_bg → hover → pressed.
+                row![
+                    styled_button("Default")
+                        .on_press(Message::ButtonPressed)
+                        .style(move |_, status| theme::style::neutral_button(&tokens, status)),
+                    styled_button("Default")
+                        .style(move |_, status| theme::style::neutral_button(&tokens, status)),
+                ]
+                .spacing(10)
+                .align_y(Center),
                 row(styles
                     .into_iter()
                     .map(|(name, style)| styled_button(name)
@@ -143,7 +161,7 @@ impl Styling {
             container(column![text("Card Example").size(24), slider(), progress_bar()].spacing(20))
                 .width(Fill)
                 .padding(20)
-                .style(container::bordered_box);
+                .style(move |_| theme::style::card(&tokens));
 
         let content = column![
             choose_theme,
@@ -152,6 +170,8 @@ impl Styling {
             buttons,
             slider(),
             progress_bar(),
+            text("mono: 0123456789 -=+ ()[]{}")
+                .font(Font::with_name(theme::FONT_MONO_NAME)),
             row![
                 scroll_me,
                 rule::vertical(1),
@@ -164,10 +184,8 @@ impl Styling {
         ]
         .spacing(20)
         .padding(20)
-        // 0.14: нет Length::Fit / ContentFit.max — используем max_width
         .max_width(600);
 
-        // 0.14: center_x/center_y вместо center; .into() для Element
         center_y(scrollable(center_x(content)).spacing(10))
             .padding(10)
             .into()
@@ -198,6 +216,6 @@ impl Styling {
     }
 
     fn theme(&self) -> Option<Theme> {
-        self.theme.clone()
+        Some(self.tokens().theme())
     }
 }
